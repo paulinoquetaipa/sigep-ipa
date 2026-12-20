@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGEP-IPA | Versão 3</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #eef2f8;
+  color: #183153;
+  font: 16px Arial, sans-serif;
+}
+
+header {
+  background: #122f55;
+  color: white;
+  padding: 25px;
+  text-align: center;
+  border-bottom: 5px solid #caa64c;
+}
+
+header h1 { margin: 0 0 10px; }
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px #102b4c16;
+}
+
+h2 { color: #123b70; }
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 14px 0 6px;
+}
+
+input, select, button {
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #bbc9d7;
+  font: inherit;
+  max-width: 100%;
+}
+
+input, select {
+  width: 100%;
+}
+
+button {
+  background: #16477c;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+}
+
+button:hover { background: #2263a6; }
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.danger { background: #a52a2a; }
+
+.warn {
+  background: #fff3d6;
+  padding: 15px;
+  border-left: 4px solid #bf922e;
+  border-radius: 5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.stat {
+  background: #e8f0fb;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 10px;
+}
+
+.request {
+  border: 1px solid #d6e0eb;
+  border-radius: 9px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+.status {
+  font-weight: bold;
+  color: #16477c;
+}
+
+[hidden] { display: none !important; }
+
+@media(max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SIGEP-IPA</h1>
+  <p>Sistema de Gestão Eclesiástica</p>
+  <p>Igreja Presbiteriana de Angola</p>
+  <p>Presbitério Centro | Versão 3</p>
+</header>
+
+<main>
+
+<p class="warn">
+  <strong>Ambiente demonstrativo.</strong>
+  Os perfis apresentados não representam
+  autenticação verdadeira.
+  Não introduza nomes, contactos, palavras-passe
+  ou outros dados pessoais reais.
+  Os pedidos ficam apenas neste navegador.
+</p>
+
+<section class="card">
+  <h2>Seleccionar perfil de demonstração</h2>
+
+  <label for="profile">Utilizador</label>
+
+  <select id="profile">
+    <option value="paulino">Paulino Queta</option>
+    <option value="carlos">Carlos Liênde Queta</option>
+    <option value="local">Administrador de Igreja</option>
+  </select>
+
+  <p id="profileInfo"></p>
+</section>
+
+<section class="card">
+  <h2>Painel de Controlo</h2>
+
+  <div class="grid">
+    <div class="stat">
+      Pedidos registados
+      <strong id="total">0</strong>
+    </div>
+
+    <div class="stat">
+      Pedidos pendentes
+      <strong id="pending">0</strong>
+    </div>
+
+    <div class="stat">
+      Contas aprovadas
+      <strong id="approved">0</strong>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="createSection">
+  <h2>Solicitar criação de conta</h2>
+
+  <form id="requestForm">
+
+    <label for="person">Nome fictício do utilizador</label>
+    <input id="person" maxlength="100" required>
+
+    <label for="church">Igreja</label>
+    <select id="church" required></select>
+
+    <label for="function">Função</label>
+    <select id="function">
+      <option>Pastor</option>
+      <option>Secretário</option>
+      <option>Tesoureiro</option>
+      <option>Responsável de Departamento</option>
+      <option>Administrador de Igreja</option>
+    </select>
+
+    <button type="submit">
+      Enviar pedido
+    </button>
+  </form>
+
+  <p id="formMessage" role="status"></p>
+</section>
+
+<section class="card">
+  <h2>Pedidos de contas</h2>
+  <div id="requests"></div>
+</section>
+
+<section class="card">
+  <h2>Regras de aprovação</h2>
+
+  <ul>
+    <li>
+      Contas comuns: aprovação de Paulino Queta
+      ou Carlos Liênde Queta.
+    </li>
+    <li>
+      Administradores de igrejas: aprovação
+      obrigatória de Paulino Queta
+      e Carlos Liênde Queta.
+    </li>
+    <li>
+      Um pedido rejeitado não pode ser activado.
+    </li>
+    <li>
+      Todas as decisões ficam identificadas
+      no histórico demonstrativo.
+    </li>
+  </ul>
+</section>
+
+<p>
+  <a href="index.html">Voltar à versão 2</a>
+</p>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const churches = [
+    "Igreja Presbiteriana Galileia Catumbela Praia",
+    "Igreja Presbiteriana Galileia Gabela",
+    "Igreja Presbiteriana Nazaré Catumbela",
+    "Igreja Presbiteriana Emanuel",
+    "Igreja Presbiteriana Filadélfia",
+    "Campo Missionário do Huambo"
+  ];
+
+  const admins = {
+    paulino: "Paulino Queta",
+    carlos: "Carlos Liênde Queta"
+  };
+
+  const key = "sigep-ipa-v3-demo";
+
+  const $ = id => document.getElementById(id);
+
+  let requests = [];
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+
+    if (Array.isArray(stored)) {
+      requests = stored;
+    }
+  } catch {
+    requests = [];
+  }
+
+  churches.forEach((name, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = name;
+    $("church").append(option);
+  });
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(requests));
+    } catch {
+      alert("Não foi possível guardar os dados de teste.");
+    }
+  }
+
+  function currentProfile() {
+    return $("profile").value;
+  }
+
+  function isGeneralAdmin() {
+    return currentProfile() === "paulino" ||
+           currentProfile() === "carlos";
+  }
+
+  function statusOf(request) {
+    if (request.rejectedBy) return "Rejeitada";
+
+    const approvals = request.approvals || [];
+
+    if (request.role === "Administrador de Igreja") {
+      return approvals.includes("paulino") &&
+             approvals.includes("carlos")
+        ? "Aprovada"
+        : "Pendente";
+    }
+
+    return approvals.length >= 1
+      ? "Aprovada"
+      : "Pendente";
+  }
+
+  function createElement(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  }
+
+  function render() {
+    const profile = currentProfile();
+
+    $("profileInfo").textContent =
+      isGeneralAdmin()
+        ? "Administrador Geral: " + admins[profile]
+        : "Administrador de Igreja (simulação).";
+
+    $("createSection").hidden = false;
+
+    // Nesta demonstração, o administrador local
+    // representa apenas a primeira igreja.
+    $("church").value = profile === "local" ? "0" :
+                        $("church").value;
+
+    $("church").disabled = profile === "local";
+
+    $("total").textContent = requests.length;
+
+    $("pending").textContent = requests.filter(
+      r => statusOf(r) === "Pendente"
+    ).length;
+
+    $("approved").textContent = requests.filter(
+      r => statusOf(r) === "Aprovada"
+    ).length;
+
+    const container = $("requests");
+    container.replaceChildren();
+
+    const visible = requests.filter(r =>
+      profile !== "local" || r.church === "0"
+    );
+
+    if (visible.length === 0) {
+      container.append(
+        createElement("p", "Ainda não existem pedidos.")
+      );
+      return;
+    }
+
+    visible.slice().reverse().forEach(request => {
+      const box = document.createElement("div");
+      box.className = "request";
+
+      box.append(
+        createElement("h3", request.person),
+        createElement("p", "Igreja: " +
+          churches[Number(request.church)]),
+        createElement("p", "Função: " + request.role),
+        createElement("p", "Estado: " + statusOf(request))
+      );
+
+      const approvals = request.approvals || [];
+
+      box.append(
+        createElement(
+          "p",
+          "Aprovações: " +
+          (
+            approvals.length
+              ? approvals.map(id => admins[id]).join(", ")
+              : "Nenhuma"
+          )
+        )
+      );
+
+      if (request.rejectedBy) {
+        box.append(
+          createElement(
+            "p",
+            "Rejeitado por: " + admins[request.rejectedBy]
+          )
+        );
+      }
+
+      if (
+        isGeneralAdmin() &&
+        statusOf(request) === "Pendente"
+      ) {
+        const approve = createElement("button", "Aprovar");
+
+        approve.disabled = approvals.includes(profile);
+
+        approve.addEventListener("click", () => {
+          if (statusOf(request) !== "Pendente") return;
+
+          if (!request.approvals.includes(profile)) {
+            request.approvals.push(profile);
+            save();
+            render();
+          }
+        });
+
+        const reject = createElement("button", "Rejeitar");
+        reject.className = "danger";
+
+        reject.addEventListener("click", () => {
+          if (statusOf(request) !== "Pendente") return;
+
+          request.rejectedBy = profile;
+          save();
+          render();
+        });
+
+        box.append(approve, reject);
+      }
+
+      container.append(box);
+    });
+  }
+
+  $("profile").addEventListener("change", render);
+
+  $("requestForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const person = $("person").value.trim();
+    const church = $("church").value;
+    const role = $("function").value;
+
+    if (!person || !churches[Number(church)]) {
+      $("formMessage").textContent =
+        "Preencha correctamente os campos.";
+      return;
+    }
+
+    requests.push({
+      id: Date.now() + "-" + Math.random(),
+      person,
+      church,
+      role,
+      approvals: [],
+      rejectedBy: null
+    });
+
+    save();
+
+    $("person").value = "";
+    $("formMessage").textContent =
+      "Pedido demonstrativo registado com sucesso.";
+
+    render();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
