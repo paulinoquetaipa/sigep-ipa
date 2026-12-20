@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGEP-IPA | Presbitério Centro</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #243447;
+    }
+
+    header {
+      background: #123b70;
+      color: white;
+      text-align: center;
+      padding: 30px 15px;
+    }
+
+    header h1 {
+      margin: 10px 0;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px #00000015;
+    }
+
+    h2 {
+      color: #123b70;
+    }
+
+    .igrejas {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(230px, 1fr));
+      gap: 15px;
+    }
+
+    .igreja {
+      padding: 20px;
+      background: #e8f0fb;
+      border-radius: 8px;
+      border-left: 5px solid #123b70;
+    }
+
+    button {
+      background: #123b70;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #205a9e;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #123b70;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SIGEP-IPA</h1>
+  <h3>Sistema de Gestão Eclesiástica</h3>
+  <p>Igreja Presbiteriana de Angola</p>
+  <p>Presbitério Centro</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>Bem-vindo ao SIGEP-IPA</h2>
+
+    <p>
+      Plataforma de gestão administrativa,
+      eclesiástica e financeira das igrejas
+      pertencentes ao Presbitério Centro.
+    </p>
+
+    <button onclick="mostrarMensagem()">
+      Entrar no Sistema
+    </button>
+
+    <p id="mensagem" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Igrejas e Campos Missionários</h2>
+
+    <div class="igrejas">
+
+      <div class="igreja">
+        Igreja Presbiteriana Galileia
+        Catumbela Praia
+      </div>
+
+      <div class="igreja">
+        Igreja Presbiteriana Galileia Gabela
+      </div>
+
+      <div class="igreja">
+        Igreja Presbiteriana Nazaré Catumbela
+      </div>
+
+      <div class="igreja">
+        Igreja Presbiteriana Emanuel
+      </div>
+
+      <div class="igreja">
+        Igreja Presbiteriana Filadélfia
+      </div>
+
+      <div class="igreja">
+        Campo Missionário do Huambo
+      </div>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Funcionalidades previstas</h2>
+
+    <ul>
+      <li>Gestão de membros</li>
+      <li>Gestão financeira</li>
+      <li>Gestão de igrejas</li>
+      <li>Secretaria e documentos</li>
+      <li>Actividades e eventos</li>
+      <li>Relatórios e estatísticas</li>
+      <li>Administração do Presbitério</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  SIGEP-IPA | Presbitério Centro
+</footer>
+
+<script>
+  function mostrarMensagem() {
+    document.getElementById("mensagem").textContent =
+      "Bem-vindo ao SIGEP-IPA! " +
+      "O acesso administrativo será desenvolvido " +
+      "na próxima etapa.";
+  }
+</script>
+
+</body>
+</html>
