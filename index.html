@@ -1,174 +1,490 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIGEP-IPA | Presbitério Centro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGEP-IPA v2</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f0f4f8;
-      color: #243447;
-    }
+body {
+  margin: 0;
+  background: #eef2f8;
+  color: #183153;
+  font: 16px Arial, sans-serif;
+}
 
-    header {
-      background: #123b70;
-      color: white;
-      text-align: center;
-      padding: 30px 15px;
-    }
+header {
+  background: #122f55;
+  color: white;
+  padding: 24px;
+  border-bottom: 5px solid #caa64c;
+}
 
-    header h1 {
-      margin: 10px 0;
-    }
+header h1 { margin: 0; }
 
-    main {
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 20px;
-    }
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 18px;
+}
 
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 3px 12px #00000015;
-    }
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 2px 10px #102b4c16;
+}
 
-    h2 {
-      color: #123b70;
-    }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 5px;
+}
 
-    .igrejas {
-      display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(230px, 1fr));
-      gap: 15px;
-    }
+input, select, button {
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #bbc9d7;
+  font: inherit;
+  max-width: 100%;
+}
 
-    .igreja {
-      padding: 20px;
-      background: #e8f0fb;
-      border-radius: 8px;
-      border-left: 5px solid #123b70;
-    }
+input, select {
+  width: 100%;
+}
 
-    button {
-      background: #123b70;
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+button {
+  background: #16477c;
+  color: white;
+  cursor: pointer;
+  border: 0;
+  margin-top: 12px;
+}
 
-    button:hover {
-      background: #205a9e;
-    }
+button:hover {
+  background: #2263a6;
+}
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      background: #123b70;
-      color: white;
-    }
-  </style>
+.warn {
+  background: #fff3d6;
+  padding: 15px;
+  border-left: 4px solid #bf922e;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  padding: 9px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 650px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
 </head>
 
 <body>
 
 <header>
   <h1>SIGEP-IPA</h1>
-  <h3>Sistema de Gestão Eclesiástica</h3>
+  <p>Sistema de Gestão Eclesiástica</p>
   <p>Igreja Presbiteriana de Angola</p>
   <p>Presbitério Centro</p>
 </header>
 
 <main>
 
-  <section class="card">
-    <h2>Bem-vindo ao SIGEP-IPA</h2>
+<p class="warn">
+  <strong>Versão demonstrativa.</strong>
+  Este sistema ainda não possui autenticação segura.
+  Não introduza dados pessoais ou financeiros reais.
+  Os dados ficam guardados apenas neste navegador.
+</p>
 
-    <p>
-      Plataforma de gestão administrativa,
-      eclesiástica e financeira das igrejas
-      pertencentes ao Presbitério Centro.
-    </p>
+<section class="card" id="login">
+  <h2>Entrada demonstrativa</h2>
 
-    <button onclick="mostrarMensagem()">
-      Entrar no Sistema
-    </button>
+  <label for="account">Seleccione o perfil</label>
 
-    <p id="mensagem" role="status"></p>
-  </section>
+  <select id="account">
+    <option value="">Seleccione</option>
+    <option value="paulino">Paulino Queta</option>
+    <option value="carlos">Carlos Liênde Queta</option>
+    <option value="local">Administrador de Igreja</option>
+  </select>
 
-  <section class="card">
-    <h2>Igrejas e Campos Missionários</h2>
+  <button id="enter">
+    Entrar na demonstração
+  </button>
 
-    <div class="igrejas">
+  <p id="msg" aria-live="polite"></p>
+</section>
 
-      <div class="igreja">
-        Igreja Presbiteriana Galileia
-        Catumbela Praia
-      </div>
-
-      <div class="igreja">
-        Igreja Presbiteriana Galileia Gabela
-      </div>
-
-      <div class="igreja">
-        Igreja Presbiteriana Nazaré Catumbela
-      </div>
-
-      <div class="igreja">
-        Igreja Presbiteriana Emanuel
-      </div>
-
-      <div class="igreja">
-        Igreja Presbiteriana Filadélfia
-      </div>
-
-      <div class="igreja">
-        Campo Missionário do Huambo
-      </div>
-
-    </div>
-  </section>
+<div id="workspace" hidden>
 
   <section class="card">
-    <h2>Funcionalidades previstas</h2>
+    <h2>Painel Administrativo</h2>
 
-    <ul>
-      <li>Gestão de membros</li>
-      <li>Gestão financeira</li>
-      <li>Gestão de igrejas</li>
-      <li>Secretaria e documentos</li>
-      <li>Actividades e eventos</li>
-      <li>Relatórios e estatísticas</li>
-      <li>Administração do Presbitério</li>
-    </ul>
+    <strong id="who"></strong>
+
+    <br>
+
+    <button id="exit">Sair</button>
+
+    <label for="unit">Seleccione a igreja</label>
+    <select id="unit"></select>
+
+    <p id="scope"></p>
   </section>
+
+  <div class="grid">
+
+    <section class="card">
+      <h2>Gestão de Membros</h2>
+
+      <p>
+        Total de membros fictícios:
+        <strong id="countM">0</strong>
+      </p>
+
+      <form id="mf">
+        <label for="name">Nome fictício</label>
+        <input id="name" required maxlength="100">
+
+        <label for="status">Situação</label>
+        <select id="status">
+          <option>Activo</option>
+          <option>Visitante</option>
+          <option>Inactivo</option>
+        </select>
+
+        <button type="submit">
+          Registar membro
+        </button>
+      </form>
+
+      <h3>Lista de membros</h3>
+      <ul id="members"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Gestão Financeira</h2>
+
+      <p>
+        Saldo:
+        <strong id="balance">0 Kz</strong>
+      </p>
+
+      <form id="ff">
+
+        <label for="kind">Tipo de movimento</label>
+        <select id="kind">
+          <option>Oferta</option>
+          <option>Dízimo</option>
+          <option>Doação</option>
+          <option>Despesa</option>
+        </select>
+
+        <label for="amount">Valor em Kz</label>
+        <input
+          id="amount"
+          type="number"
+          min="0.01"
+          max="100000000000"
+          step="0.01"
+          required
+        >
+
+        <button type="submit">
+          Registar movimento
+        </button>
+      </form>
+
+      <h3>Movimentos financeiros</h3>
+      <ul id="entries"></ul>
+    </section>
+
+  </div>
+
+  <section class="card">
+    <h2>Igrejas do Presbitério Centro</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nome da igreja</th>
+        </tr>
+      </thead>
+
+      <tbody id="units"></tbody>
+    </table>
+  </section>
+
+  <button id="export">
+    Exportar dados de teste (JSON)
+  </button>
+
+</div>
 
 </main>
 
-<footer>
-  SIGEP-IPA | Presbitério Centro
-</footer>
-
 <script>
-  function mostrarMensagem() {
-    document.getElementById("mensagem").textContent =
-      "Bem-vindo ao SIGEP-IPA! " +
-      "O acesso administrativo será desenvolvido " +
-      "na próxima etapa.";
+(() => {
+  "use strict";
+
+  const units = [
+    "Igreja Presbiteriana Galileia Catumbela Praia",
+    "Igreja Presbiteriana Galileia Gabela",
+    "Igreja Presbiteriana Nazaré Catumbela",
+    "Igreja Presbiteriana Emanuel",
+    "Igreja Presbiteriana Filadélfia",
+    "Campo Missionário do Huambo"
+  ];
+
+  const $ = id => document.getElementById(id);
+  const key = "sigep-ipa-v2-demo";
+
+  let data;
+
+  try {
+    data = JSON.parse(localStorage.getItem(key) || "{}");
+  } catch {
+    data = {};
   }
+
+  if (!data || typeof data !== "object") {
+    data = {};
+  }
+
+  data.members = Array.isArray(data.members)
+    ? data.members : [];
+
+  data.entries = Array.isArray(data.entries)
+    ? data.entries : [];
+
+  let role = "";
+
+  function addOption(element, text, value) {
+    const option = document.createElement("option");
+    option.textContent = text;
+    option.value = value;
+    element.append(option);
+  }
+
+  addOption(
+    $("unit"),
+    "Presbitério Centro - Visão geral",
+    "all"
+  );
+
+  units.forEach((name, index) => {
+    addOption($("unit"), name, String(index));
+
+    const row = document.createElement("tr");
+
+    [
+      "IPA-PC-" + String(index + 1).padStart(3, "0"),
+      name
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+
+    $("units").append(row);
+  });
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch {
+      alert("Não foi possível guardar os dados.");
+    }
+  }
+
+  function money(value) {
+    return new Intl.NumberFormat("pt-AO", {
+      maximumFractionDigits: 2
+    }).format(value) + " Kz";
+  }
+
+  function renderList(id, items, formatter) {
+    $(id).replaceChildren();
+
+    items.slice(-20).reverse().forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = formatter(item);
+      $(id).append(li);
+    });
+  }
+
+  function render() {
+    const selected = $("unit").value;
+
+    const members = data.members.filter(item =>
+      selected === "all" || item.unit === selected
+    );
+
+    const entries = data.entries.filter(item =>
+      selected === "all" || item.unit === selected
+    );
+
+    $("scope").textContent =
+      selected === "all"
+        ? "Visão consolidada. Seleccione uma igreja para registar dados de teste."
+        : "Unidade seleccionada: " + units[Number(selected)];
+
+    $("countM").textContent = members.length;
+
+    const balance = entries.reduce((total, item) => {
+      return total + (
+        item.kind === "Despesa"
+          ? -item.amount
+          : item.amount
+      );
+    }, 0);
+
+    $("balance").textContent = money(balance);
+
+    renderList("members", members, item =>
+      item.name + " | " +
+      item.status + " | " +
+      units[Number(item.unit)]
+    );
+
+    renderList("entries", entries, item =>
+      item.kind + " | " +
+      money(item.amount) + " | " +
+      units[Number(item.unit)]
+    );
+
+    $("mf").querySelector("button").disabled =
+      selected === "all";
+
+    $("ff").querySelector("button").disabled =
+      selected === "all";
+  }
+
+  $("enter").addEventListener("click", () => {
+    role = $("account").value;
+
+    if (!role) {
+      $("msg").textContent = "Seleccione um perfil.";
+      return;
+    }
+
+    $("login").hidden = true;
+    $("workspace").hidden = false;
+
+    $("who").textContent =
+      role === "paulino"
+        ? "Paulino Queta - Administrador Geral"
+        : role === "carlos"
+          ? "Carlos Liênde Queta - Administrador Geral"
+          : "Administrador Local - Simulação";
+
+    $("unit").value = role === "local" ? "0" : "all";
+
+    [...$("unit").options].forEach(option => {
+      option.disabled =
+        role === "local" && option.value !== "0";
+    });
+
+    render();
+  });
+
+  $("exit").addEventListener("click", () => {
+    $("workspace").hidden = true;
+    $("login").hidden = false;
+    $("account").value = "";
+    role = "";
+  });
+
+  $("unit").addEventListener("change", render);
+
+  $("mf").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const selected = $("unit").value;
+    const name = $("name").value.trim();
+
+    if (selected === "all" || !name) return;
+
+    data.members.push({
+      unit: selected,
+      name: name,
+      status: $("status").value
+    });
+
+    save();
+    $("mf").reset();
+    render();
+  });
+
+  $("ff").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const selected = $("unit").value;
+    const amount = Number($("amount").value);
+
+    if (
+      selected === "all" ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      amount > 100000000000
+    ) {
+      return;
+    }
+
+    data.entries.push({
+      unit: selected,
+      kind: $("kind").value,
+      amount: amount
+    });
+
+    save();
+    $("ff").reset();
+    render();
+  });
+
+  $("export").addEventListener("click", () => {
+    const blob = new Blob(
+      [JSON.stringify(data, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "sigep-ipa-dados-teste.json";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+})();
 </script>
 
 </body>
