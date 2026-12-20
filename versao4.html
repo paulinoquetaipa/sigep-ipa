@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGEP-IPA | Versão 4</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #eef2f8;
+  color: #183153;
+  font: 16px Arial, sans-serif;
+}
+
+header {
+  background: #122f55;
+  color: white;
+  padding: 25px;
+  text-align: center;
+  border-bottom: 5px solid #caa64c;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px #102b4c16;
+}
+
+h2 { color: #123b70; }
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 5px;
+}
+
+input, select, button {
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #bbc9d7;
+  font: inherit;
+  max-width: 100%;
+}
+
+input, select { width: 100%; }
+
+button {
+  background: #16477c;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+}
+
+button:hover { background: #2263a6; }
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.danger { background: #a52a2a; }
+
+.warn {
+  background: #fff3d6;
+  padding: 15px;
+  border-left: 4px solid #bf922e;
+  border-radius: 5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.stat {
+  background: #e8f0fb;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 10px;
+}
+
+.user {
+  border: 1px solid #d6e0eb;
+  border-radius: 9px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+[hidden] { display: none !important; }
+
+@media(max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SIGEP-IPA</h1>
+  <p>Sistema de Gestão Eclesiástica</p>
+  <p>Igreja Presbiteriana de Angola</p>
+  <p>Presbitério Centro | Versão 4</p>
+</header>
+
+<main>
+
+<p class="warn">
+  <strong>Versão demonstrativa.</strong>
+  Não existe autenticação verdadeira.
+  Utilize apenas nomes fictícios.
+  Os dados ficam guardados neste navegador,
+  sem sincronização entre dispositivos.
+</p>
+
+<section class="card">
+  <h2>Perfil de demonstração</h2>
+
+  <label for="profile">Seleccione o utilizador</label>
+
+  <select id="profile">
+    <option value="paulino">Paulino Queta</option>
+    <option value="carlos">Carlos Liênde Queta</option>
+    <option value="local">Administrador de Igreja</option>
+  </select>
+
+  <p id="profileInfo"></p>
+</section>
+
+<section class="card">
+  <h2>Painel de Utilizadores</h2>
+
+  <div class="grid">
+    <div class="stat">
+      Total de utilizadores
+      <strong id="total">0</strong>
+    </div>
+
+    <div class="stat">
+      Contas activas
+      <strong id="active">0</strong>
+    </div>
+
+    <div class="stat">
+      Contas suspensas
+      <strong id="suspended">0</strong>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Cadastrar utilizador fictício</h2>
+
+  <form id="userForm">
+
+    <label for="name">Nome fictício</label>
+    <input id="name" maxlength="100" required>
+
+    <label for="church">Igreja</label>
+    <select id="church"></select>
+
+    <label for="role">Função</label>
+    <select id="role">
+      <option>Pastor</option>
+      <option>Secretário</option>
+      <option>Tesoureiro</option>
+      <option>Responsável de Departamento</option>
+      <option>Administrador de Igreja</option>
+    </select>
+
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <p id="message" role="status"></p>
+</section>
+
+<section class="card">
+  <h2>Lista de utilizadores</h2>
+
+  <label for="filterChurch">Filtrar por igreja</label>
+  <select id="filterChurch"></select>
+
+  <div id="users"></div>
+</section>
+
+<section class="card">
+  <h2>Permissões por função</h2>
+
+  <ul>
+    <li>Pastor: actividades e acompanhamento pastoral.</li>
+    <li>Secretário: membros, actas e documentos.</li>
+    <li>Tesoureiro: finanças e relatórios financeiros.</li>
+    <li>Responsável de Departamento: actividades do departamento.</li>
+    <li>Administrador de Igreja: gestão da sua igreja.</li>
+    <li>Administrador Geral: supervisão das seis igrejas.</li>
+  </ul>
+</section>
+
+<p><a href="versao3.html">Voltar à versão 3</a></p>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const churches = [
+    "Igreja Presbiteriana Galileia Catumbela Praia",
+    "Igreja Presbiteriana Galileia Gabela",
+    "Igreja Presbiteriana Nazaré Catumbela",
+    "Igreja Presbiteriana Emanuel",
+    "Igreja Presbiteriana Filadélfia",
+    "Campo Missionário do Huambo"
+  ];
+
+  const admins = {
+    paulino: "Paulino Queta",
+    carlos: "Carlos Liênde Queta"
+  };
+
+  const key = "sigep-ipa-v4-demo";
+  const $ = id => document.getElementById(id);
+
+  let users = [];
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+    if (Array.isArray(stored)) users = stored;
+  } catch {
+    users = [];
+  }
+
+  function addOption(element, text, value) {
+    const option = document.createElement("option");
+    option.textContent = text;
+    option.value = value;
+    element.append(option);
+  }
+
+  addOption($("filterChurch"), "Todas as igrejas", "all");
+
+  churches.forEach((name, index) => {
+    addOption($("church"), name, String(index));
+    addOption($("filterChurch"), name, String(index));
+  });
+
+  function currentProfile() {
+    return $("profile").value;
+  }
+
+  function isGeneral() {
+    return currentProfile() === "paulino" ||
+           currentProfile() === "carlos";
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(users));
+    } catch {
+      alert("Não foi possível guardar os dados.");
+    }
+  }
+
+  function element(tag, text) {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  }
+
+  function render() {
+    const profile = currentProfile();
+
+    $("profileInfo").textContent = isGeneral()
+      ? "Administrador Geral: " + admins[profile]
+      : "Administrador de Igreja (simulação).";
+
+    if (!isGeneral()) {
+      $("church").value = "0";
+      $("filterChurch").value = "0";
+    }
+
+    $("church").disabled = !isGeneral();
+    $("filterChurch").disabled = !isGeneral();
+
+    const visible = users.filter(user =>
+      isGeneral() || user.church === "0"
+    );
+
+    $("total").textContent = visible.length;
+
+    $("active").textContent = visible.filter(
+      user => user.status === "Activa"
+    ).length;
+
+    $("suspended").textContent = visible.filter(
+      user => user.status === "Suspensa"
+    ).length;
+
+    const container = $("users");
+    container.replaceChildren();
+
+    const filtered = visible.filter(user =>
+      !isGeneral() ||
+      $("filterChurch").value === "all" ||
+      user.church === $("filterChurch").value
+    );
+
+    if (filtered.length === 0) {
+      container.append(
+        element("p", "Ainda não existem utilizadores.")
+      );
+      return;
+    }
+
+    filtered.forEach(user => {
+      const box = document.createElement("div");
+      box.className = "user";
+
+      box.append(
+        element("h3", user.name),
+        element("p", "Igreja: " +
+          churches[Number(user.church)]),
+        element("p", "Função: " + user.role),
+        element("p", "Estado: " + user.status)
+      );
+
+      const canManage =
+        isGeneral() ||
+        (profile === "local" &&
+         user.church === "0" &&
+         user.role !== "Administrador de Igreja");
+
+      if (canManage) {
+        const button = element(
+          "button",
+          user.status === "Activa"
+            ? "Suspender"
+            : "Reactivar"
+        );
+
+        if (user.status === "Activa") {
+          button.className = "danger";
+        }
+
+        button.addEventListener("click", () => {
+          user.status =
+            user.status === "Activa"
+              ? "Suspensa"
+              : "Activa";
+
+          save();
+          render();
+        });
+
+        box.append(button);
+      }
+
+      container.append(box);
+    });
+  }
+
+  $("profile").addEventListener("change", render);
+
+  $("filterChurch").addEventListener("change", render);
+
+  $("userForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = $("name").value.trim();
+    const church = $("church").value;
+    const role = $("role").value;
+
+    if (!name || !churches[Number(church)]) {
+      $("message").textContent =
+        "Preencha correctamente os campos.";
+      return;
+    }
+
+    users.push({
+      id: Date.now() + "-" + Math.random(),
+      name,
+      church,
+      role,
+      status: "Activa"
+    });
+
+    save();
+
+    $("name").value = "";
+    $("message").textContent =
+      "Utilizador fictício cadastrado com sucesso.";
+
+    render();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
