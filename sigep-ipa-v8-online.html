@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGEP-IPA V8 Online</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 450px;
+    margin: 50px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0002;
+}
+
+h1 {
+    color: #174b75;
+    text-align: center;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #174b75;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#mensagem {
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SIGEP-IPA V8</h1>
+<p>Sistema de Gestão Eclesiástica</p>
+
+<div id="login">
+    <h3>Entrar no sistema</h3>
+
+    <form id="formLogin">
+        <input
+            type="email"
+            id="email"
+            placeholder="Email"
+            autocomplete="email"
+            required
+        >
+
+        <input
+            type="password"
+            id="senha"
+            placeholder="Palavra-passe"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">Entrar</button>
+    </form>
+</div>
+
+<div id="painel" hidden>
+    <h3>Acesso autorizado</h3>
+    <p id="utilizador"></p>
+    <p id="igreja"></p>
+    <button id="sair" type="button">Terminar sessão</button>
+</div>
+
+<p id="mensagem" role="status" aria-live="polite"></p>
+
+</div>
+
+<script type="module">
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const supabaseUrl =
+"https://krabxssgvdcabcuuajoe.supabase.co";
+
+const supabaseKey =
+"sb_publishable_mnsuVgQmjpIMWpQsb2G6eg_m34n27Tq";
+
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+const login = document.getElementById("login");
+const painel = document.getElementById("painel");
+const mensagem = document.getElementById("mensagem");
+
+function mostrarMensagem(texto) {
+    mensagem.textContent = texto;
+}
+
+function mostrarLogin() {
+    login.hidden = false;
+    painel.hidden = true;
+}
+
+async function verificarAcesso() {
+    const { data: { user }, error } =
+        await supabase.auth.getUser();
+
+    if (error || !user) {
+        mostrarLogin();
+        return;
+    }
+
+    const { data: perfil, error: erroPerfil } =
+        await supabase
+            .from("perfis_utilizadores")
+            .select("nome_completo, funcao, estado, igreja_id")
+            .eq("id", user.id)
+            .single();
+
+    if (erroPerfil || !perfil || perfil.estado !== "Aprovado") {
+        await supabase.auth.signOut();
+        mostrarLogin();
+        mostrarMensagem(
+            "A sua conta ainda não possui um perfil aprovado."
+        );
+        return;
+    }
+
+    let nomeIgreja = "Acesso geral";
+
+    if (perfil.igreja_id !== null) {
+        const { data: igreja, error: erroIgreja } =
+            await supabase
+                .from("igrejas")
+                .select("nome")
+                .eq("id", perfil.igreja_id)
+                .single();
+
+        if (erroIgreja || !igreja) {
+            await supabase.auth.signOut();
+            mostrarLogin();
+            mostrarMensagem(
+                "Não foi possível confirmar a igreja autorizada."
+            );
+            return;
+        }
+
+        nomeIgreja = igreja.nome;
+    } else if (perfil.funcao !== "Administrador Geral") {
+        await supabase.auth.signOut();
+        mostrarLogin();
+        mostrarMensagem("Perfil sem igreja associada.");
+        return;
+    }
+
+    login.hidden = true;
+    painel.hidden = false;
+
+    document.getElementById("utilizador").textContent =
+        perfil.nome_completo + " | " + perfil.funcao;
+
+    document.getElementById("igreja").textContent =
+        nomeIgreja;
+
+    mostrarMensagem("Sessão iniciada com sucesso.");
+}
+
+document.getElementById("formLogin")
+    .addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        mostrarMensagem("A verificar credenciais...");
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const senha =
+            document.getElementById("senha").value;
+
+        const { error } =
+            await supabase.auth.signInWithPassword({
+                email,
+                password: senha
+            });
+
+        document.getElementById("senha").value = "";
+
+        if (error) {
+            mostrarMensagem(
+                "Não foi possível entrar. Verifique o email, " +
+                "a palavra-passe e a confirmação da conta."
+            );
+            return;
+        }
+
+        await verificarAcesso();
+    });
+
+document.getElementById("sair")
+    .addEventListener("click", async () => {
+        await supabase.auth.signOut();
+        mostrarLogin();
+        mostrarMensagem("Sessão terminada.");
+    });
+
+await verificarAcesso();
+</script>
+
+</body>
+</html>
