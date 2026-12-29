@@ -3,49 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>SIGEP-IPA V8 Online</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #eef2f7;
     margin: 0;
     padding: 20px;
+    color: #243447;
 }
 
 .container {
-    max-width: 800px;
-    margin: 40px auto;
+    max-width: 1050px;
+    margin: 25px auto;
     background: white;
     padding: 25px;
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: 0 3px 12px #0002;
 }
 
 h1 {
     color: #174b75;
     text-align: center;
+    margin-bottom: 8px;
 }
 
-input, button {
+.subtitulo {
+    text-align: center;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+h2, h3 {
+    color: #174b75;
+}
+
+section {
+    margin-top: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+input, select, button {
     width: 100%;
     padding: 12px;
-    margin-top: 12px;
-    box-sizing: border-box;
+    margin-top: 7px;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+input, select {
+    border: 1px solid #bbb;
+    background: white;
 }
 
 button {
     background: #174b75;
     color: white;
     border: none;
-    border-radius: 5px;
     cursor: pointer;
+    margin-top: 18px;
+}
+
+button:hover {
+    background: #103957;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #68a8df;
+    outline-offset: 2px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+}
+
+.form-grid > div {
+    min-width: 0;
+}
+
+.form-grid .largura-total {
+    grid-column: 1 / -1;
+}
+
+.tabela-container {
+    overflow-x: auto;
+    margin-top: 15px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 15px;
+    min-width: 550px;
 }
 
 th, td {
@@ -59,13 +127,48 @@ th {
     color: white;
 }
 
-#mensagem {
+.mensagem {
     margin-top: 15px;
     overflow-wrap: anywhere;
 }
 
+.sucesso {
+    color: #176329;
+}
+
+.erro {
+    color: #a52222;
+}
+
+.aviso {
+    background: #fff8e5;
+    border-left: 4px solid #c99417;
+    padding: 12px;
+    margin-top: 15px;
+}
+
+.separador {
+    border: 0;
+    border-top: 1px solid #ddd;
+    margin: 30px 0;
+}
+
 [hidden] {
     display: none !important;
+}
+
+@media (max-width: 650px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 </head>
@@ -75,45 +178,299 @@ th {
 <div class="container">
 
 <h1>SIGEP-IPA V8</h1>
-<p>Sistema de Gestão Eclesiástica</p>
+
+<p class="subtitulo">
+    Sistema de Gestão Eclesiástica
+</p>
+
+<!-- ENTRADA NO SISTEMA -->
 
 <div id="login">
-    <h3>Entrar no sistema</h3>
+
+    <h2>Entrar no sistema</h2>
 
     <form id="formLogin">
-        <input type="email" id="email"
-               placeholder="Email"
-               autocomplete="email" required>
 
-        <input type="password" id="senha"
-               placeholder="Palavra-passe"
-               autocomplete="current-password" required>
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            autocomplete="email"
+            required
+        >
 
-        <button type="submit">Entrar</button>
+        <label for="senha">Palavra-passe</label>
+        <input
+            type="password"
+            id="senha"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit" id="botaoLogin">
+            Entrar
+        </button>
+
     </form>
+
 </div>
+
+<!-- PAINEL DO UTILIZADOR -->
 
 <div id="painel" hidden>
 
-    <h3>Acesso autorizado</h3>
+    <h2>Acesso autorizado</h2>
 
     <p id="utilizador"></p>
-    <p id="igreja"></p>
 
-    <hr>
+    <p id="igrejaUtilizador"></p>
+
+    <div class="aviso">
+        Esta etapa do SIGEP-IPA V8 Online permite
+        registar e consultar membros. Os restantes
+        módulos serão integrados posteriormente.
+    </div>
+
+    <hr class="separador">
+
+    <!-- GESTAO DE MEMBROS -->
 
     <section id="gestaoMembros">
 
-        <h3>Gestão de Membros</h3>
+        <h2>Gestão de Membros</h2>
 
-        <button id="carregarMembros" type="button">
+        <h3>Registar novo membro</h3>
+
+        <form id="formMembro">
+
+            <div class="form-grid">
+
+                <div class="largura-total">
+                    <label for="mIgreja">
+                        Igreja *
+                    </label>
+
+                    <select id="mIgreja" required>
+                        <option value="">
+                            A carregar igrejas...
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="mNumero">
+                        Número de identificação *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mNumero"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="mNome">
+                        Nome completo *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mNome"
+                        maxlength="200"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="mNascimento">
+                        Data de nascimento
+                    </label>
+
+                    <input
+                        type="date"
+                        id="mNascimento"
+                    >
+                </div>
+
+                <div>
+                    <label for="mSexo">
+                        Sexo
+                    </label>
+
+                    <select id="mSexo">
+                        <option value="">Seleccionar</option>
+                        <option value="Masculino">
+                            Masculino
+                        </option>
+                        <option value="Feminino">
+                            Feminino
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="mCivil">
+                        Estado civil
+                    </label>
+
+                    <select id="mCivil">
+                        <option value="">Seleccionar</option>
+                        <option value="Solteiro">
+                            Solteiro
+                        </option>
+                        <option value="Casado">
+                            Casado
+                        </option>
+                        <option value="Divorciado">
+                            Divorciado
+                        </option>
+                        <option value="Viúvo">
+                            Viúvo
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="mTelefone">
+                        Telefone
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="mTelefone"
+                        maxlength="30"
+                    >
+                </div>
+
+                <div class="largura-total">
+                    <label for="mMorada">
+                        Morada
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mMorada"
+                        maxlength="250"
+                    >
+                </div>
+
+                <div>
+                    <label for="mDepartamento">
+                        Departamento
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mDepartamento"
+                        maxlength="150"
+                    >
+                </div>
+
+                <div>
+                    <label for="mFuncao">
+                        Função na igreja
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mFuncao"
+                        maxlength="150"
+                    >
+                </div>
+
+                <div>
+                    <label for="mBaptismo">
+                        Data do baptismo
+                    </label>
+
+                    <input
+                        type="date"
+                        id="mBaptismo"
+                    >
+                </div>
+
+                <div>
+                    <label for="mProfissao">
+                        Data da profissão de fé
+                    </label>
+
+                    <input
+                        type="date"
+                        id="mProfissao"
+                    >
+                </div>
+
+                <div>
+                    <label for="mAdmissao">
+                        Data de admissão
+                    </label>
+
+                    <input
+                        type="date"
+                        id="mAdmissao"
+                    >
+                </div>
+
+                <div>
+                    <label for="mEstado">
+                        Estado do membro *
+                    </label>
+
+                    <select id="mEstado" required>
+                        <option value="Activo">
+                            Activo
+                        </option>
+                        <option value="Inactivo">
+                            Inactivo
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                id="botaoGuardar"
+                disabled
+            >
+                Guardar membro
+            </button>
+
+        </form>
+
+        <p
+            id="estadoRegisto"
+            class="mensagem"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <hr class="separador">
+
+        <!-- CONSULTA DE MEMBROS -->
+
+        <h3>Consultar membros</h3>
+
+        <button
+            type="button"
+            id="carregarMembros"
+        >
             Consultar membros
         </button>
 
-        <p id="estadoMembros" role="status"></p>
+        <p
+            id="estadoMembros"
+            class="mensagem"
+            role="status"
+            aria-live="polite"
+        ></p>
 
-        <div style="overflow-x:auto">
+        <div class="tabela-container">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Nome completo</th>
@@ -123,20 +480,27 @@ th {
                 </thead>
 
                 <tbody id="listaMembros"></tbody>
+
             </table>
+
         </div>
 
     </section>
 
-    <hr>
+    <hr class="separador">
 
-    <button id="sair" type="button">
+    <button type="button" id="sair">
         Terminar sessão
     </button>
 
 </div>
 
-<p id="mensagem" role="status" aria-live="polite"></p>
+<p
+    id="mensagem"
+    class="mensagem"
+    role="status"
+    aria-live="polite"
+></p>
 
 </div>
 
@@ -146,49 +510,100 @@ import { createClient } from
 "https://esm.sh/@supabase/supabase-js@2";
 
 const supabaseUrl =
-"https://krabxssgvdcabcuuajoe.supabase.co";
+    "https://krabxssgvdcabcuuajoe.supabase.co";
 
 const supabaseKey =
-"sb_publishable_mnsuVgQmjpIMWpQsb2G6eg_m34n27Tq";
+    "sb_publishable_mnsuVgQmjpIMWpQsb2G6eg_m34n27Tq";
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createClient(
+    supabaseUrl,
+    supabaseKey
+);
 
-const login = document.getElementById("login");
-const painel = document.getElementById("painel");
-const mensagem = document.getElementById("mensagem");
+const $ = id => document.getElementById(id);
 
-function mostrarMensagem(texto) {
-    mensagem.textContent = texto;
+const login = $("login");
+const painel = $("painel");
+const mensagem = $("mensagem");
+
+let perfilActual = null;
+
+function informar(elemento, texto, tipo = "") {
+    elemento.textContent = texto;
+    elemento.className = "mensagem " + tipo;
 }
 
 function mostrarLogin() {
     login.hidden = false;
     painel.hidden = true;
+    perfilActual = null;
+    $("botaoGuardar").disabled = true;
+    $("listaMembros").replaceChildren();
+    $("estadoMembros").textContent = "";
 }
+
+function mostrarPainel() {
+    login.hidden = true;
+    painel.hidden = false;
+}
+
+function campo(id) {
+    return $(id).value.trim();
+}
+
+function opcional(id) {
+    return campo(id) || null;
+}
+
+function limparIgrejas() {
+    const select = $("mIgreja");
+
+    select.replaceChildren();
+    select.add(
+        new Option("Seleccionar igreja", "")
+    );
+
+    $("botaoGuardar").disabled = true;
+}
+
+/* AUTENTICACAO */
 
 async function verificarAcesso() {
 
-    const { data: { user }, error } =
+    const { data, error } =
         await supabase.auth.getUser();
+
+    const user = data?.user;
 
     if (error || !user) {
         mostrarLogin();
         return;
     }
 
-    const { data: perfil, error: erroPerfil } =
-        await supabase
-            .from("perfis_utilizadores")
-            .select("nome_completo, funcao, estado, igreja_id")
-            .eq("id", user.id)
-            .single();
+    const resultado = await supabase
+        .from("perfis_utilizadores")
+        .select(
+            "nome_completo, funcao, estado, igreja_id"
+        )
+        .eq("id", user.id)
+        .single();
 
-    if (erroPerfil || !perfil || perfil.estado !== "Aprovado") {
+    const perfil = resultado.data;
+
+    if (
+        resultado.error ||
+        !perfil ||
+        perfil.estado !== "Aprovado"
+    ) {
         await supabase.auth.signOut();
         mostrarLogin();
-        mostrarMensagem(
-            "A sua conta ainda não possui um perfil aprovado."
+
+        informar(
+            mensagem,
+            "A sua conta ainda não possui um perfil aprovado.",
+            "erro"
         );
+
         return;
     }
 
@@ -196,153 +611,525 @@ async function verificarAcesso() {
 
     if (perfil.igreja_id !== null) {
 
-        const { data: igreja, error: erroIgreja } =
-            await supabase
-                .from("igrejas")
-                .select("nome")
-                .eq("id", perfil.igreja_id)
-                .single();
+        const resultadoIgreja = await supabase
+            .from("igrejas")
+            .select("nome")
+            .eq("id", perfil.igreja_id)
+            .single();
 
-        if (erroIgreja || !igreja) {
+        if (
+            resultadoIgreja.error ||
+            !resultadoIgreja.data
+        ) {
             await supabase.auth.signOut();
             mostrarLogin();
-            mostrarMensagem(
-                "Não foi possível confirmar a igreja autorizada."
+
+            informar(
+                mensagem,
+                "Não foi possível confirmar a igreja autorizada.",
+                "erro"
             );
+
             return;
         }
 
-        nomeIgreja = igreja.nome;
+        nomeIgreja = resultadoIgreja.data.nome;
 
-    } else if (perfil.funcao !== "Administrador Geral") {
-
+    } else if (
+        perfil.funcao !== "Administrador Geral"
+    ) {
         await supabase.auth.signOut();
         mostrarLogin();
-        mostrarMensagem("Perfil sem igreja associada.");
+
+        informar(
+            mensagem,
+            "Perfil sem igreja associada.",
+            "erro"
+        );
+
         return;
     }
 
-    login.hidden = true;
-    painel.hidden = false;
+    perfilActual = perfil;
 
-    document.getElementById("utilizador").textContent =
-        perfil.nome_completo + " | " + perfil.funcao;
+    $("utilizador").textContent =
+        perfil.nome_completo +
+        " | " +
+        perfil.funcao;
 
-    document.getElementById("igreja").textContent =
+    $("igrejaUtilizador").textContent =
         nomeIgreja;
 
-    mostrarMensagem("Sessão iniciada com sucesso.");
+    mostrarPainel();
+
+    informar(
+        mensagem,
+        "Sessão iniciada com sucesso.",
+        "sucesso"
+    );
+
+    await carregarIgrejas();
 }
 
-document.getElementById("formLogin")
-    .addEventListener("submit", async (evento) => {
+/* ENTRAR */
+
+$("formLogin").addEventListener(
+    "submit",
+    async evento => {
 
         evento.preventDefault();
 
-        mostrarMensagem("A verificar credenciais...");
+        const botao = $("botaoLogin");
 
-        const email =
-            document.getElementById("email").value.trim();
+        botao.disabled = true;
 
-        const senha =
-            document.getElementById("senha").value;
+        informar(
+            mensagem,
+            "A verificar credenciais..."
+        );
 
-        const { error } =
-            await supabase.auth.signInWithPassword({
-                email,
-                password: senha
-            });
+        try {
 
-        document.getElementById("senha").value = "";
+            const email = campo("email");
+            const senha = $("senha").value;
 
-        if (error) {
-            mostrarMensagem(
-                "Não foi possível entrar. Verifique as credenciais."
+            const { error } =
+                await supabase.auth.signInWithPassword({
+                    email,
+                    password: senha
+                });
+
+            $("senha").value = "";
+
+            if (error) {
+                informar(
+                    mensagem,
+                    "Não foi possível entrar. Verifique o email, " +
+                    "a palavra-passe e a confirmação da conta.",
+                    "erro"
+                );
+
+                return;
+            }
+
+            await verificarAcesso();
+
+        } catch (erro) {
+
+            informar(
+                mensagem,
+                "Falha de ligação: " + erro.message,
+                "erro"
+            );
+
+        } finally {
+            botao.disabled = false;
+        }
+    }
+);
+
+/* CARREGAR IGREJAS */
+
+async function carregarIgrejas() {
+
+    limparIgrejas();
+
+    informar(
+        $("estadoRegisto"),
+        "A carregar igrejas..."
+    );
+
+    const { data, error } = await supabase
+        .from("igrejas")
+        .select("id, nome")
+        .order("nome");
+
+    if (error) {
+
+        informar(
+            $("estadoRegisto"),
+            "Erro ao carregar igrejas: " +
+            error.message,
+            "erro"
+        );
+
+        return;
+    }
+
+    for (const igreja of data || []) {
+
+        $("mIgreja").add(
+            new Option(
+                igreja.nome,
+                String(igreja.id)
+            )
+        );
+    }
+
+    if (!data || data.length === 0) {
+
+        informar(
+            $("estadoRegisto"),
+            "Nenhuma igreja disponível para consulta.",
+            "erro"
+        );
+
+        return;
+    }
+
+    if (
+        perfilActual &&
+        perfilActual.funcao !== "Administrador Geral"
+    ) {
+
+        const igrejaId =
+            String(perfilActual.igreja_id);
+
+        const existe = Array.from(
+            $("mIgreja").options
+        ).some(
+            opcao => opcao.value === igrejaId
+        );
+
+        if (existe) {
+            $("mIgreja").value = igrejaId;
+            $("mIgreja").disabled = true;
+        } else {
+            informar(
+                $("estadoRegisto"),
+                "A igreja do seu perfil não está disponível.",
+                "erro"
             );
             return;
         }
 
-        await verificarAcesso();
-    });
+    } else {
+        $("mIgreja").disabled = false;
+    }
 
-document.getElementById("carregarMembros")
-    .addEventListener("click", async () => {
+    const podeRegistar =
+        perfilActual &&
+        (
+            perfilActual.funcao ===
+                "Administrador Geral" ||
+            perfilActual.funcao ===
+                "Administrador da Igreja" ||
+            perfilActual.funcao ===
+                "Secretário"
+        );
 
-        const estado =
-            document.getElementById("estadoMembros");
+    $("botaoGuardar").disabled = !podeRegistar;
 
-        const lista =
-            document.getElementById("listaMembros");
+    informar(
+        $("estadoRegisto"),
+        podeRegistar
+            ? data.length + " igreja(s) disponível(is)."
+            : "O seu perfil não permite registar membros.",
+        podeRegistar ? "sucesso" : "erro"
+    );
+}
 
-        estado.textContent = "A carregar membros...";
-        lista.replaceChildren();
+/* REGISTAR MEMBRO */
 
-        const { data, error } = await supabase
-            .from("membros")
-            .select("nome_completo, funcao, igreja_id")
-            .order("nome_completo");
+$("formMembro").addEventListener(
+    "submit",
+    async evento => {
 
-        if (error) {
-            estado.textContent =
-                "Erro ao consultar membros: " + error.message;
+        evento.preventDefault();
+
+        if (!perfilActual) {
+            informar(
+                $("estadoRegisto"),
+                "Inicie sessão para registar membros.",
+                "erro"
+            );
             return;
         }
 
-        const { data: igrejas, error: erroIgrejas } =
-            await supabase
-                .from("igrejas")
-                .select("id, nome");
+        const podeRegistar = [
+            "Administrador Geral",
+            "Administrador da Igreja",
+            "Secretário"
+        ].includes(perfilActual.funcao);
 
-        if (erroIgrejas) {
-            estado.textContent =
-                "Erro ao consultar igrejas: " + erroIgrejas.message;
+        if (!podeRegistar) {
+            informar(
+                $("estadoRegisto"),
+                "O seu perfil não permite registar membros.",
+                "erro"
+            );
+            return;
+        }
+
+        const igrejaId = Number(
+            campo("mIgreja")
+        );
+
+        if (
+            !Number.isSafeInteger(igrejaId) ||
+            igrejaId <= 0
+        ) {
+            informar(
+                $("estadoRegisto"),
+                "Seleccione uma igreja válida.",
+                "erro"
+            );
+            return;
+        }
+
+        if (
+            perfilActual.funcao !==
+                "Administrador Geral" &&
+            String(perfilActual.igreja_id) !==
+                String(igrejaId)
+        ) {
+            informar(
+                $("estadoRegisto"),
+                "Não pode registar membros noutra igreja.",
+                "erro"
+            );
+            return;
+        }
+
+        const numero = campo("mNumero");
+        const nome = campo("mNome");
+
+        if (!numero || !nome) {
+            informar(
+                $("estadoRegisto"),
+                "Preencha o número de identificação " +
+                "e o nome completo.",
+                "erro"
+            );
+            return;
+        }
+
+        const membro = {
+            igreja_id: igrejaId,
+            numero_identificacao: numero,
+            nome_completo: nome,
+            data_nascimento: opcional("mNascimento"),
+            sexo: opcional("mSexo"),
+            estado_civil: opcional("mCivil"),
+            telefone: opcional("mTelefone"),
+            morada: opcional("mMorada"),
+            departamento: opcional("mDepartamento"),
+            funcao: opcional("mFuncao"),
+            data_baptismo: opcional("mBaptismo"),
+            data_profissao_fe: opcional("mProfissao"),
+            data_admissao: opcional("mAdmissao"),
+            estado: campo("mEstado")
+        };
+
+        const botao = $("botaoGuardar");
+
+        botao.disabled = true;
+
+        informar(
+            $("estadoRegisto"),
+            "A guardar membro..."
+        );
+
+        try {
+
+            const { error } = await supabase
+                .from("membros")
+                .insert(membro);
+
+            if (error) {
+
+                informar(
+                    $("estadoRegisto"),
+                    "Erro ao guardar membro: " +
+                    error.message,
+                    "erro"
+                );
+
+                return;
+            }
+
+            $("formMembro").reset();
+
+            if (
+                perfilActual.funcao !==
+                    "Administrador Geral"
+            ) {
+                $("mIgreja").value =
+                    String(perfilActual.igreja_id);
+            }
+
+            informar(
+                $("estadoRegisto"),
+                "Membro guardado com sucesso.",
+                "sucesso"
+            );
+
+            await consultarMembros();
+
+        } catch (erro) {
+
+            informar(
+                $("estadoRegisto"),
+                "Falha de ligação: " + erro.message,
+                "erro"
+            );
+
+        } finally {
+            botao.disabled = false;
+        }
+    }
+);
+
+/* CONSULTAR MEMBROS */
+
+async function consultarMembros() {
+
+    const estado = $("estadoMembros");
+    const lista = $("listaMembros");
+
+    lista.replaceChildren();
+
+    informar(
+        estado,
+        "A carregar membros..."
+    );
+
+    try {
+
+        const resultado = await supabase
+            .from("membros")
+            .select(
+                "nome_completo, funcao, igreja_id"
+            )
+            .order("nome_completo");
+
+        if (resultado.error) {
+
+            informar(
+                estado,
+                "Erro ao consultar membros: " +
+                resultado.error.message,
+                "erro"
+            );
+
+            return;
+        }
+
+        const resultadoIgrejas = await supabase
+            .from("igrejas")
+            .select("id, nome");
+
+        if (resultadoIgrejas.error) {
+
+            informar(
+                estado,
+                "Erro ao consultar igrejas: " +
+                resultadoIgrejas.error.message,
+                "erro"
+            );
+
             return;
         }
 
         const nomesIgrejas = new Map(
-            (igrejas || []).map(i => [String(i.id), i.nome])
+            (resultadoIgrejas.data || []).map(
+                igreja => [
+                    String(igreja.id),
+                    igreja.nome
+                ]
+            )
         );
 
-        for (const membro of data || []) {
+        const membros = resultado.data || [];
 
-            const linha = document.createElement("tr");
+        for (const membro of membros) {
+
+            const linha =
+                document.createElement("tr");
 
             const valores = [
                 membro.nome_completo || "",
                 membro.funcao || "",
-                nomesIgrejas.get(String(membro.igreja_id)) ||
-                    "Igreja não identificada"
+                nomesIgrejas.get(
+                    String(membro.igreja_id)
+                ) || "Igreja não identificada"
             ];
 
             for (const valor of valores) {
-                const celula = document.createElement("td");
+
+                const celula =
+                    document.createElement("td");
+
                 celula.textContent = valor;
+
                 linha.appendChild(celula);
             }
 
             lista.appendChild(linha);
         }
 
-        estado.textContent =
-            `${(data || []).length} membro(s) apresentado(s).`;
-    });
+        informar(
+            estado,
+            membros.length +
+            " membro(s) apresentado(s).",
+            "sucesso"
+        );
 
-document.getElementById("sair")
-    .addEventListener("click", async () => {
+    } catch (erro) {
+
+        informar(
+            estado,
+            "Falha de ligação: " + erro.message,
+            "erro"
+        );
+    }
+}
+
+$("carregarMembros").addEventListener(
+    "click",
+    consultarMembros
+);
+
+/* TERMINAR SESSAO */
+
+$("sair").addEventListener(
+    "click",
+    async () => {
 
         await supabase.auth.signOut();
 
-        document.getElementById("listaMembros")
-            .replaceChildren();
-
-        document.getElementById("estadoMembros")
-            .textContent = "";
-
         mostrarLogin();
-        mostrarMensagem("Sessão terminada.");
-    });
 
-await verificarAcesso();
+        $("formMembro").reset();
+
+        limparIgrejas();
+
+        informar(
+            $("estadoRegisto"),
+            ""
+        );
+
+        informar(
+            mensagem,
+            "Sessão terminada."
+        );
+    }
+);
+
+/* INICIALIZACAO */
+
+try {
+    await verificarAcesso();
+} catch (erro) {
+    mostrarLogin();
+
+    informar(
+        mensagem,
+        "Não foi possível iniciar o sistema: " +
+        erro.message,
+        "erro"
+    );
+}
 
 </script>
 
