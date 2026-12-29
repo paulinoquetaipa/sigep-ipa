@@ -14,8 +14,8 @@ body {
 }
 
 .container {
-    max-width: 450px;
-    margin: 50px auto;
+    max-width: 800px;
+    margin: 40px auto;
     background: white;
     padding: 25px;
     border-radius: 10px;
@@ -42,6 +42,23 @@ button {
     cursor: pointer;
 }
 
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #174b75;
+    color: white;
+}
+
 #mensagem {
     margin-top: 15px;
     overflow-wrap: anywhere;
@@ -64,31 +81,59 @@ button {
     <h3>Entrar no sistema</h3>
 
     <form id="formLogin">
-        <input
-            type="email"
-            id="email"
-            placeholder="Email"
-            autocomplete="email"
-            required
-        >
+        <input type="email" id="email"
+               placeholder="Email"
+               autocomplete="email" required>
 
-        <input
-            type="password"
-            id="senha"
-            placeholder="Palavra-passe"
-            autocomplete="current-password"
-            required
-        >
+        <input type="password" id="senha"
+               placeholder="Palavra-passe"
+               autocomplete="current-password" required>
 
         <button type="submit">Entrar</button>
     </form>
 </div>
 
 <div id="painel" hidden>
+
     <h3>Acesso autorizado</h3>
+
     <p id="utilizador"></p>
     <p id="igreja"></p>
-    <button id="sair" type="button">Terminar sessão</button>
+
+    <hr>
+
+    <section id="gestaoMembros">
+
+        <h3>Gestão de Membros</h3>
+
+        <button id="carregarMembros" type="button">
+            Consultar membros
+        </button>
+
+        <p id="estadoMembros" role="status"></p>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome completo</th>
+                        <th>Função</th>
+                        <th>Igreja</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaMembros"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <button id="sair" type="button">
+        Terminar sessão
+    </button>
+
 </div>
 
 <p id="mensagem" role="status" aria-live="polite"></p>
@@ -96,6 +141,7 @@ button {
 </div>
 
 <script type="module">
+
 import { createClient } from
 "https://esm.sh/@supabase/supabase-js@2";
 
@@ -121,6 +167,7 @@ function mostrarLogin() {
 }
 
 async function verificarAcesso() {
+
     const { data: { user }, error } =
         await supabase.auth.getUser();
 
@@ -148,6 +195,7 @@ async function verificarAcesso() {
     let nomeIgreja = "Acesso geral";
 
     if (perfil.igreja_id !== null) {
+
         const { data: igreja, error: erroIgreja } =
             await supabase
                 .from("igrejas")
@@ -165,7 +213,9 @@ async function verificarAcesso() {
         }
 
         nomeIgreja = igreja.nome;
+
     } else if (perfil.funcao !== "Administrador Geral") {
+
         await supabase.auth.signOut();
         mostrarLogin();
         mostrarMensagem("Perfil sem igreja associada.");
@@ -186,6 +236,7 @@ async function verificarAcesso() {
 
 document.getElementById("formLogin")
     .addEventListener("submit", async (evento) => {
+
         evento.preventDefault();
 
         mostrarMensagem("A verificar credenciais...");
@@ -206,8 +257,7 @@ document.getElementById("formLogin")
 
         if (error) {
             mostrarMensagem(
-                "Não foi possível entrar. Verifique o email, " +
-                "a palavra-passe e a confirmação da conta."
+                "Não foi possível entrar. Verifique as credenciais."
             );
             return;
         }
@@ -215,14 +265,85 @@ document.getElementById("formLogin")
         await verificarAcesso();
     });
 
+document.getElementById("carregarMembros")
+    .addEventListener("click", async () => {
+
+        const estado =
+            document.getElementById("estadoMembros");
+
+        const lista =
+            document.getElementById("listaMembros");
+
+        estado.textContent = "A carregar membros...";
+        lista.replaceChildren();
+
+        const { data, error } = await supabase
+            .from("membros")
+            .select("nome_completo, funcao, igreja_id")
+            .order("nome_completo");
+
+        if (error) {
+            estado.textContent =
+                "Erro ao consultar membros: " + error.message;
+            return;
+        }
+
+        const { data: igrejas, error: erroIgrejas } =
+            await supabase
+                .from("igrejas")
+                .select("id, nome");
+
+        if (erroIgrejas) {
+            estado.textContent =
+                "Erro ao consultar igrejas: " + erroIgrejas.message;
+            return;
+        }
+
+        const nomesIgrejas = new Map(
+            (igrejas || []).map(i => [String(i.id), i.nome])
+        );
+
+        for (const membro of data || []) {
+
+            const linha = document.createElement("tr");
+
+            const valores = [
+                membro.nome_completo || "",
+                membro.funcao || "",
+                nomesIgrejas.get(String(membro.igreja_id)) ||
+                    "Igreja não identificada"
+            ];
+
+            for (const valor of valores) {
+                const celula = document.createElement("td");
+                celula.textContent = valor;
+                linha.appendChild(celula);
+            }
+
+            lista.appendChild(linha);
+        }
+
+        estado.textContent =
+            `${(data || []).length} membro(s) apresentado(s).`;
+    });
+
 document.getElementById("sair")
     .addEventListener("click", async () => {
+
         await supabase.auth.signOut();
+
+        document.getElementById("listaMembros")
+            .replaceChildren();
+
+        document.getElementById("estadoMembros")
+            .textContent = "";
+
         mostrarLogin();
         mostrarMensagem("Sessão terminada.");
     });
 
 await verificarAcesso();
+
 </script>
 
 </body>
